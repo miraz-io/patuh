@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24 # package.json engines: >=24 (node:sqlite)
@@ -17,3 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
